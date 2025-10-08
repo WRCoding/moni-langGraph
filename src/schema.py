@@ -10,6 +10,7 @@ class ReconSchema(BaseModel):
     status: Optional[str] = None
     created: Optional[datetime] = None
     updated: Optional[datetime] = None
+    encryptId: Optional[str] = None
 
     class Config:
         orm_mode = True

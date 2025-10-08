@@ -1,4 +1,5 @@
 import base64
+import json
 from optparse import Option
 from typing import NotRequired, Annotated
 from uuid import uuid4
@@ -11,7 +12,7 @@ from langgraph.types import Command
 from src.config.logging_config import logger
 from src.config.moni_config import get_llm_by_type
 from src.graph.state import MoniState
-from src.models import Expense, SessionLocal
+from src.models import Expense, SessionLocal, Recon
 from src.prompts.template import get_prompt_template
 from src.schema import ExpenseSchema
 from src.util.id_generator import IdGenerator
@@ -32,8 +33,8 @@ def insert_expense(expense_schema: Annotated[ExpenseSchema, '消费记录']):
     with SessionLocal() as session:
         expense = Expense(**expense_schema.model_dump())
         logger.info(f'expense {expense}')
-        # expense.created_at = datetime.now()
-        # expense.updated_at = datetime.now()
+        expense.created_at = datetime.now()
+        expense.updated_at = datetime.now()
         session.add(expense)
         session.commit()
 
@@ -59,10 +60,25 @@ def intent_node(state: MoniState):
     )
 
 def expense_node(state: MoniState):
+    import hashlib
     logger.info(f"Expense State: {state}")
     llm = get_llm_by_type("normal")
     tools = [id_generate, insert_expense]
-    messages = get_prompt_template('expense', {'id': IdGenerator.generate_id()})
+    insert_id = IdGenerator.generate_id()
+    state["insertId"] = insert_id
+    with SessionLocal() as session:
+        recon = Recon()
+        recon.insert_id = insert_id
+        recon.status = 'INIT'
+        recon.encrypt_id = hashlib.sha256(state["content"].encode("utf-8")).hexdigest()
+        subset = {k: state[k] for k in ["insertId", "intent", "content"] if k in state}
+        recon.raw = json.dumps(subset, ensure_ascii=False)
+        recon.created = datetime.now()
+        recon.updated = datetime.now()
+        logger.info(f"Recon: {recon}")
+        session.add(recon)
+        session.commit()
+    messages = get_prompt_template('expense', {'id': insert_id})
     messages.append((HumanMessage(content=state['content'])))
     resp = (
         llm.bind_tools(tools)

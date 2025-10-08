@@ -32,7 +32,7 @@ def read_root():
 def read_item(item_id: int, q: Union[str, None] = None):
     return {"item_id": item_id, "q": q}
 
-# if __name__ == '__main__':
-#     # resp = graph.invoke({"messages": [HumanMessage(content="【光大银行】尾号6456账户2025年10月03日21:05支出33元，摘要:网上支付 美团支付 美团外卖赵记传承（坦洲优越城店）。")]})
-#     resp = graph.invoke({"messages": [HumanMessage(content="/Users/wanglongjun/project/moni/images/ffac1ec55a6a4936a3f483942ba64020.PNG")]})
-#     print(resp)
+if __name__ == '__main__':
+    resp = graph.invoke({"messages": [HumanMessage(content="【光大银行】尾号6456账户2025年10月03日21:05支出33元，摘要:网上支付 美团支付 美团外卖赵记传承（坦洲优越城店）。")]})
+    # resp = graph.invoke({"messages": [HumanMessage(content="/Users/wanglongjun/project/moni/images/ffac1ec55a6a4936a3f483942ba64020.PNG")]})
+    print(resp)

@@ -1,9 +1,11 @@
 from typing import Union
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile
 from langchain_core.messages import HumanMessage
 
 from src.config.logging_config import logger
+from src.config.moni_config import get_conf_by_key
 from src.graph.builder import graph
 from src.models import SessionLocal, init_db
 from src.schema import MoniMsg
@@ -28,7 +30,16 @@ def ai(moni_msg: MoniMsg):
     return {"Hello": resp}
 
 
-
+@app.post("/file")
+def upload_file(file: UploadFile):
+    file_name = uuid4().hex
+    ext = file.filename.split(".")[-1]
+    file_path = f"{get_conf_by_key("image.path")}/{file_name}.{ext}"
+    import os
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    with open(file_path, "wb") as f:
+        f.write(file.file.read())
+    return file_path
 
 # if __name__ == '__main__':
 #     # resp = graph.invoke({"messages": [HumanMessage(content="【光大银行】尾号6456账户2025年10月03日21:05支出33元，摘要:网上支付 美团支付 美团外卖赵记传承（坦洲优越城店）。")]})

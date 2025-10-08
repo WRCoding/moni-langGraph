@@ -53,10 +53,11 @@ class Recon(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True, comment="主键ID")
     insert_id = Column(String(64), nullable=True, comment="插入记录号")
-    raw = Column(String, nullable=True, comment="原始数据")
+    raw = Column(Text, nullable=True, comment="原始数据")
     status = Column(String(32), nullable=True, comment="状态")
     created = Column(DateTime, default=datetime.utcnow, comment="创建时间")
     updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment="更新时间")
+    encrypt_id = Column(Text, nullable=True, comment="加密Id")
 
     def __repr__(self):
         values = {c.name: getattr(self, c.name) for c in self.__table__.columns}
